@@ -2,10 +2,12 @@ import { NavLink, Outlet } from 'react-router-dom'
 import {
   CalendarDays,
   LayoutDashboard,
+  LogOut,
   RotateCcw,
   Truck,
   Wrench,
 } from 'lucide-react'
+import { useAuth } from '../store/AuthContext'
 import { useFleet } from '../store/FleetContext'
 
 const links = [
@@ -16,7 +18,8 @@ const links = [
 ]
 
 export function Layout() {
-  const { resetDemo } = useFleet()
+  const { resetDemo, loading, error, refreshing } = useFleet()
+  const { signOut, user } = useAuth()
 
   return (
     <div className="app-shell">
@@ -27,7 +30,7 @@ export function Layout() {
           </div>
           <div className="brand-text">
             <div className="brand-name">D&L Marketing</div>
-            <div className="brand-tag">Fleet operations</div>
+            <div className="brand-tag">Fleet operations · dlbemarkng.app</div>
           </div>
         </div>
 
@@ -51,18 +54,36 @@ export function Layout() {
             className="btn btn-sm btn-secondary"
             style={{ background: 'rgba(255,255,255,0.12)', color: '#f7f2e8' }}
             onClick={() => {
-              if (confirm('Reset all data to the demo sample?')) resetDemo()
+              if (confirm('Reset all data to the demo sample in Supabase?')) {
+                void resetDemo()
+              }
             }}
             title="Reset demo data"
           >
             <RotateCcw size={15} />
             <span className="reset-label">Reset</span>
           </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            style={{ background: 'rgba(255,255,255,0.12)', color: '#f7f2e8' }}
+            onClick={() => void signOut()}
+            title={user?.email ?? 'Sign out'}
+          >
+            <LogOut size={15} />
+            <span className="reset-label">Out</span>
+          </button>
         </div>
       </header>
 
       <main className="main">
-        <Outlet />
+        {error && <div className="banner banner-error">{error}</div>}
+        {(loading || refreshing) && (
+          <div className="banner banner-info">
+            {loading ? 'Loading fleet data…' : 'Syncing…'}
+          </div>
+        )}
+        {!loading && <Outlet />}
       </main>
 
       <nav className="bottom-nav" aria-label="Mobile">

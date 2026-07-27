@@ -1,32 +1,39 @@
 # D&L Marketing — Fleet Manager
 
-Demo transporter management platform for **D&L Marketing**.
+Transporter management for **D&L Marketing** — schedules, trucks, and maintenance.
 
-Works in the browser on **Android**, **iOS**, and **Windows** (responsive web app). Data is saved in the browser with local storage so you can try it without a backend.
+- **Frontend:** React + Vite (Android / iOS / Windows via browser)
+- **Backend:** [Supabase](https://supabase.com) (Auth + Postgres)
+- **Production domain:** [dlbemarkng.app](https://dlbemarkng.app)
 
 ## Features
 
-- **Schedules** — plan loads up to 7 days ahead, multiple entries per day, grouped by truck (origin, destination, estimated hours, completed)
-- **Trucks** — registration number, vehicle description, driver, active / on leave
-- **Maintenance** — start & current kilometres, service intervals, out-of-schedule notes; add/remove vehicles from the service register
-- **Overview** — today’s progress, upcoming loads, fleet snapshot
+- **Schedules** — plan loads up to 7 days ahead, multiple entries per day, grouped by truck
+- **Trucks** — registration, description, driver, active / on leave
+- **Maintenance** — kilometres, service intervals, out-of-schedule notes
+- **Staff sign-in** — Supabase email/password auth
 
-## Run locally
+## Quick start (local)
+
+1. Create a Supabase project and run `supabase/migrations/20260727120000_init.sql`
+2. Copy env vars:
+
+```bash
+cp .env.example .env
+```
+
+3. Install and run:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the URL shown in the terminal (usually `http://localhost:5173`).
+## Deploy to dlbemarkng.app
 
-## Build
+See **[DEPLOY.md](./DEPLOY.md)** for Supabase setup, Vercel env vars, and DNS for `dlbemarkng.app`.
 
 ```bash
 npm run build
-npm run preview
+npx vercel --prod
 ```
-
-## Demo data
-
-Sample South African fleet data loads on first visit. Use **Reset** in the top bar to restore the sample set.

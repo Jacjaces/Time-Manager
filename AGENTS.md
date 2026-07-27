@@ -2,17 +2,16 @@
 
 ## Cursor Cloud specific instructions
 
-This repository is a single client-side SPA (no backend, no database). App state is
-persisted only in the browser via `localStorage` (key `dl-marketing-fleet-v1`), so there
-are no services, migrations, or external dependencies to start.
+Supabase-backed SPA. Fleet data lives in Postgres (trucks, schedules, maintenance);
+auth is Supabase email/password. Without `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`
+the UI shows the setup screen instead of the app.
 
-- Stack: React 19 + React Router 7 + Vite 8 + TypeScript, package manager is npm. Node 22 works.
-- Standard commands live in `package.json` (`dev`, `build`, `lint`, `preview`); use those rather than duplicating them.
-- Dev server: `npm run dev` serves on port `5173` (`vite.config.ts` sets `host: true`, so it is also reachable on the VM's network IP). Production smoke test: `npm run build` then `npm run preview` on port `4173`.
-- Lint is `oxlint` (`npm run lint`). One pre-existing `react/only-export-components` warning in `src/store/FleetContext.tsx` is expected and non-blocking (exit 0).
-- There is no automated test suite (no Vitest/Jest/Playwright, no `test` script, no CI workflows). Validate changes manually in the browser and via `npm run build`.
-- Sample South African fleet data seeds on first visit; the **Reset** button in the top bar restores it. To exercise a clean first-run, clear `localStorage` for the origin.
+- Stack: React 19 + React Router 7 + Vite 8 + TypeScript + `@supabase/supabase-js`, npm, Node 22.
+- Schema: `supabase/migrations/20260727120000_init.sql` (run in Supabase SQL Editor).
+- Env: copy `.env.example` → `.env` for local; Vercel production env for `dlbemarkng.app`.
+- Commands: `npm run dev` (5173), `npm run build`, `npm run preview` (4173), `npm run lint` (oxlint).
+- Deploy docs: `DEPLOY.md` (Vercel + domain `dlbemarkng.app`). Config: `vercel.json` SPA rewrites.
+- No automated test suite. Validate with `npm run build` and manual browser checks when credentials exist.
+- **Reset** reloads sample fleet rows via Supabase (requires signed-in user + RLS policies from the migration).
 
-Note: on `main` the app code currently lives in the open PR branch
-`cursor/dl-marketing-fleet-demo-14d3`; until that merges, a fresh `main` checkout contains
-only `README.md`. The startup update script guards for a missing `package.json` accordingly.
+Note: app code is on branch `cursor/dl-marketing-fleet-demo-14d3` until merged to `main`.
