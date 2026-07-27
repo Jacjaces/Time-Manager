@@ -53,7 +53,13 @@ const FleetContext = createContext<FleetContextValue | null>(null)
 function errMessage(err: unknown) {
   if (err instanceof Error) return err.message
   if (typeof err === 'object' && err && 'message' in err) {
-    return String((err as { message: unknown }).message)
+    const message = String((err as { message: unknown }).message)
+    const code =
+      'code' in err ? String((err as { code: unknown }).code) : ''
+    if (code === 'PGRST205' || message.includes("Could not find the table")) {
+      return 'Database tables are missing. In Supabase SQL Editor, run supabase/migrations/20260727120000_init.sql then refresh.'
+    }
+    return message
   }
   return 'Something went wrong'
 }
